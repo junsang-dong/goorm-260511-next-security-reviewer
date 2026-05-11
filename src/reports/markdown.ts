@@ -46,9 +46,28 @@ export function reviewToMarkdown(result: ReviewResult): string {
       "",
       f.recommendation,
       "",
-      "---",
-      "",
     );
+
+    if (f.solutionSuggestion) {
+      lines.push(
+        "### 해결 방안 제안",
+        "",
+        f.solutionSuggestion.summary,
+        "",
+      );
+      if (f.solutionSuggestion.contextNote) {
+        lines.push("*참고:* " + f.solutionSuggestion.contextNote, "");
+      }
+      if (f.solutionSuggestion.before || f.solutionSuggestion.after) {
+        lines.push("#### 현재 (참고)", "");
+        lines.push("```", f.solutionSuggestion.before ?? "(해당 라인)", "```", "");
+        lines.push("#### 모범 예시", "");
+        lines.push("```", f.solutionSuggestion.after ?? "", "```", "");
+      }
+      lines.push("---", "");
+    } else {
+      lines.push("---", "");
+    }
   });
 
   if (result.findings.length === 0) {

@@ -1,3 +1,5 @@
+import type { SolutionSuggestion } from "@/analyzers/solutionSuggestions";
+
 export type Severity = "low" | "medium" | "high" | "critical";
 
 export type Finding = {
@@ -10,6 +12,7 @@ export type Finding = {
   line: number;
   snippet: string;
   recommendation: string;
+  solutionSuggestion?: SolutionSuggestion;
 };
 
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";

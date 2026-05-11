@@ -29,7 +29,9 @@ export function FindingsList({ findings }: Props) {
     <section className="rounded-2xl border border-slate-800 bg-slate-900/30">
       <div className="border-b border-slate-800 px-6 py-4">
         <h2 className="text-lg font-semibold text-white">취약점 목록</h2>
-        <p className="mt-1 text-sm text-slate-500">OWASP 매핑 · 파일 위치 · 권장 조치</p>
+        <p className="mt-1 text-sm text-slate-500">
+          OWASP 매핑 · 파일 위치 · 권장 조치 · 해결 방안 제안
+        </p>
       </div>
       <ul className="divide-y divide-slate-800">
         {sorted.map((f) => (
@@ -55,6 +57,41 @@ export function FindingsList({ findings }: Props) {
               <span className="text-slate-500">권장: </span>
               {f.recommendation}
             </p>
+            {f.solutionSuggestion ? (
+              <div className="mt-4 rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400/90">
+                  해결 방안 제안
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-emerald-50/95">
+                  {f.solutionSuggestion.summary}
+                </p>
+                {f.solutionSuggestion.contextNote ? (
+                  <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                    {f.solutionSuggestion.contextNote}
+                  </p>
+                ) : null}
+                {(f.solutionSuggestion.before || f.solutionSuggestion.after) && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {f.solutionSuggestion.before ? (
+                      <div>
+                        <p className="mb-1 text-xs font-medium text-slate-500">현재 (참고)</p>
+                        <pre className="max-h-40 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-rose-200/90">
+                          {f.solutionSuggestion.before}
+                        </pre>
+                      </div>
+                    ) : null}
+                    {f.solutionSuggestion.after ? (
+                      <div>
+                        <p className="mb-1 text-xs font-medium text-slate-500">모범 예시</p>
+                        <pre className="max-h-40 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-emerald-200/90">
+                          {f.solutionSuggestion.after}
+                        </pre>
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>

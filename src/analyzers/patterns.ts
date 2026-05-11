@@ -1,3 +1,4 @@
+import { buildSolutionSuggestion } from "@/analyzers/solutionSuggestions";
 import type { Finding, Severity } from "@/types";
 
 type Rule = {
@@ -111,7 +112,8 @@ const rules: Rule[] = [
     owasp: "A05 Security Misconfiguration",
     cwe: "CWE-942",
     recommendation: "특정 출처만 허용하고 credentials와 함께 *를 쓰지 마세요.",
-    regex: /Access-Control-Allow-Origin['"]\s*:\s*['"]\*['"]|origin:\s*true/gi,
+    regex:
+      /Access-Control-Allow-Origin['"]\s*:\s*['"]\*['"]|(?<![a-zA-Z])origin\s*:\s*true\b/gi,
   },
   {
     id: "debug-mode",
@@ -149,6 +151,13 @@ export function runPatternAnalysis(files: { path: string; content: string }[]): 
         const key = `${rule.id}:${file.path}:${line}`;
         if (seen.has(key)) break;
         seen.add(key);
+        const suggestion = buildSolutionSuggestion(
+          rule.id,
+          file.path,
+          lineSnippet(file.content, line),
+          file.content,
+          line,
+        );
         findings.push({
           id: `pat-${++ruleMatchId}`,
           title: rule.title,
@@ -159,6 +168,7 @@ export function runPatternAnalysis(files: { path: string; content: string }[]): 
           line,
           snippet: lineSnippet(file.content, line),
           recommendation: rule.recommendation,
+          solutionSuggestion: suggestion,
         });
         if (!rule.regex.global) break;
       }
